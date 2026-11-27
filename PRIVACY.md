@@ -25,6 +25,10 @@ Crimson, işlevlerini yerine getirmek için senin seçtiğin hizmetlere istek g�
 
 - **Çevrimdışı ses paketi (isteğe bağlı):** Yalnızca sen istersen alphacephei.com’dan indirilir (yaklaşık 35 MB). Tanıma cihazda yapılır, ses gönderilmez.
 
+- **Gizli sohbet, başlıklar, karşılaştırma, bilgi kasası:** Gizli sohbet hiçbir şey kaydetmez. Otomatik sohbet başlıkları ilk mesajı sağlayıcına bir kez daha gönderir (kapatılabilir). Yanıt karşılaştırma aynı soruyu iki sağlayıcıya, bilgi kasası ilgili notları ve PDF’leri seçtiğin sağlayıcıya gönderir.
+
+- **Otomatik yedek:** Seçtiğin klasöre, haftada bir ve parolasız bir dosya yazar; API anahtarları dahil değildir.
+
 - **Akıllı ev:** Kendi Home Assistant adresine gider.
 
 - **Güncelleme denetimi:** “Güncellemeleri denetle”ye dokunduğunda GitHub’a (api.github.com) tek bir istek gider. İstersen Ayarlar’dan açılışta denetimi açabilirsin (varsayılan kapalı, günde en fazla bir kez).
@@ -87,6 +91,10 @@ Chat history, notes, memory, routines, settings and the API keys you enter are s
 - **Clipboard assistant and notification summary:** Read the clipboard or notification text only when you choose them and send it to your AI provider.
 
 - **Offline voice pack (optional):** Downloaded from alphacephei.com only if you ask for it (about 35 MB). Recognition runs on the device and no audio is sent.
+
+- **Private chat, titles, compare, vault:** A private chat saves nothing. Automatic chat titles send the first message to your provider once more (can be turned off). Compare answers sends the same question to two providers, and the vault sends relevant notes and PDFs to the provider you choose.
+
+- **Automatic backup:** Writes a file without a password to the folder you pick, weekly; API keys are not included.
 
 - **Smart home:** Requests go to your own Home Assistant address.
 
