@@ -7469,12 +7469,64 @@ class MainActivity : Activity() {
         return "error: phone control is not enabled. The accessibility settings were opened, ask the user to turn Crimson on there and then repeat the request."
     }
 
+    /** The one foreground authorization gate shared by typed and hands-free voice requests. */
+    private fun confirmToolAction(name: String, a: JSONObject): Boolean {
+        val en = lang == "en"
+        val detail = AutomationGate.confirmation(name, a, en) ?: return true
+        if (isFinishing || isDestroyed) return false
+        val latch = CountDownLatch(1)
+        var approved = false
+        runOnUiThread {
+            try {
+                val dialog = AlertDialog.Builder(this, Pal.dialog)
+                    .setTitle(if (en) "Confirm action" else "Əməliyyatı təsdiqlə")
+                    .setMessage(
+                        (if (en) "Crimson wants to: " else "Crimson bu əməliyyatı etmək istəyir: ") +
+                            detail + "\n\n" +
+                            (if (en) "Nothing will happen unless you approve." else "Sən təsdiqləməsən heç nə icra olunmayacaq.")
+                    )
+                    .setPositiveButton(if (en) "Allow" else "İcazə ver") { _, _ ->
+                        approved = true
+                        latch.countDown()
+                    }
+                    .setNegativeButton(if (en) "Deny" else "İmtina et") { _, _ -> latch.countDown() }
+                    .setOnCancelListener { latch.countDown() }
+                    .create()
+                dialog.show()
+            } catch (e: Exception) {
+                latch.countDown()
+            }
+        }
+        return try {
+            latch.await(60, TimeUnit.SECONDS) && approved
+        } catch (e: InterruptedException) {
+            false
+        }
+    }
+
     private fun runTool(name: String, a: JSONObject): String {
         if (cancelled) return "error: cancelled by the user, stop now"
         runOnUiThread { addToolLine(name) }
         toolCount++
-        val out = runToolInner(name, a)
-        if (!out.startsWith("error") && name in SETTLE_TOOLS && JarvisAccess.instance != null) {
+        if (!confirmToolAction(name, a)) {
+            val denied = "error: user did not approve this action; nothing was changed. Stop and tell the user."
+            runOnUiThread { addToolLine(name, if (lang == "en") "not approved; no action taken" else "təsdiqlənmədi; əməliyyat edilmədi") }
+            return denied
+        }
+        var out = runToolInner(name, a)
+        if (!out.startsWith("error") && AutomationGate.needsVisibleVerification(name)) {
+            val svc = JarvisAccess.instance
+            if (svc != null) {
+                svc.expectScreenVerification()
+                try {
+                    Thread.sleep(1300)
+                } catch (e: InterruptedException) {
+                }
+                out += "; action was dispatched, not confirmed complete; call screen_read to verify the visible result before continuing"
+            } else {
+                out += "; action was dispatched; verify the destination manually before assuming it completed"
+            }
+        } else if (!out.startsWith("error") && name in SETTLE_TOOLS && JarvisAccess.instance != null) {
             try {
                 Thread.sleep(1300)
             } catch (e: InterruptedException) {
@@ -7483,6 +7535,8 @@ class MainActivity : Activity() {
         if (out.startsWith("error")) {
             val shown = out.substringBefore(". Tell the user").take(170)
             runOnUiThread { addToolLine(name, shown) }
+        } else if (out.startsWith("warning:") || out.startsWith("unverified:")) {
+            runOnUiThread { addToolLine(name, out.take(170)) }
         }
         return out
     }
