@@ -1,0 +1,50 @@
+name: Import generated Android source
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful or in-progress build run ID containing the jarvis-src artifact"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download generated Android source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          gh run download "$SOURCE_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name jarvis-src \
+            --dir /tmp/crimson-source
+
+      - name: Place source in a normal Android project directory
+        run: |
+          mkdir -p android
+          cp -R /tmp/crimson-source/. android/
+          find android -maxdepth 3 -type f | sort | head -100
+
+      - name: Commit recovered source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "build: recover generated Android source into repository"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
