@@ -1735,6 +1735,22 @@ class MainActivity : Activity() {
 
     // ---------- privacy, welcome, about ----------
 
+    private fun showCrimsonDialog(dialog: AlertDialog) {
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(
+                GradientDrawable().apply {
+                    cornerRadius = dp(22).toFloat()
+                    setColor(Color.rgb(20, 8, 12))
+                    setStroke(dp(1), Color.rgb(104, 30, 48))
+                }
+            )
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.rgb(244, 72, 96))
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(Color.rgb(220, 105, 125))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.rgb(190, 150, 160))
+        }
+        dialog.show()
+    }
+
     private fun privacyText(en: Boolean): String = tx(
         en,
         "• Sohbetlerin, notların, hafızan ve ayarların yalnızca bu telefonda saklanır; yedeğe alınmaz. API anahtarların ayrıca Android Keystore ile şifrelenir.\n" +
@@ -1800,18 +1816,19 @@ class MainActivity : Activity() {
                 }
             }
         if (page > 0) b.setNeutralButton(tx(en, "Geri", "Back")) { _, _ -> showWelcome(page - 1) }
-        b.show()
+        showCrimsonDialog(b.create())
     }
 
     private fun showAbout() {
         val en = lang == "en"
-        AlertDialog.Builder(this, Pal.dialog)
+        val dialog = AlertDialog.Builder(this, Pal.dialog)
             .setTitle(tx(en, "Hakkında ve gizlilik", "About and privacy"))
             .setMessage("Crimson " + versionName() + "\n\n" + privacyText(en))
             .setPositiveButton(tx(en, "Tamam", "OK"), null)
             .setNeutralButton(tx(en, "Gizlilik sayfası", "Privacy page")) { _, _ -> openUrl(Links.PRIVACY) }
             .setNegativeButton(tx(en, "Destek ol", "Support")) { _, _ -> openUrl(Links.SUPPORT) }
-            .show()
+            .create()
+        showCrimsonDialog(dialog)
     }
 
     private fun showKeyGuide() {
