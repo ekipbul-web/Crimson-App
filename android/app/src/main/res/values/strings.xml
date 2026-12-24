@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crimson</string>
+    <string name="widget_desc">Crimson uygulamasını tek dokunuşla başlat</string>
+    <string name="widget_hint">Dokun ve konuş</string>
+    <string name="shortcut_listen">Konuş</string>
+    <string name="shortcut_listen_long">Crimson ile konuş</string>
+    <string name="shortcut_new">Yeni sohbet</string>
+    <string name="shortcut_new_long">Yeni sohbet başlat</string>
+    <string name="last_empty">Henüz yanıt yok. Dokun ve konuş.</string>
+    <string name="widget_last_desc">Crimson uygulamasının son yanıtını gösterir</string>
+    <string name="access_desc">Crimson, sesli komutlarınla ekrandaki uygulamaları okur, dokunur, yazar ve kaydırır. Geri dönüşü olmayan işlerden önce sana sorar.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Start Crimson with one tap</string>
+    <string name="widget_hint">Tap and talk</string>
+    <string name="shortcut_listen">Talk</string>
+    <string name="shortcut_listen_long">Talk to Crimson</string>
+    <string name="shortcut_new">New chat</string>
+    <string name="shortcut_new_long">Start a new chat</string>
+    <string name="last_empty">No reply yet. Tap and talk.</string>
+    <string name="widget_last_desc">Shows the last reply from Crimson</string>
+</resources>
