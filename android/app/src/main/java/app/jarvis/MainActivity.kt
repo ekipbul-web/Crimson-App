@@ -1510,23 +1510,35 @@ class MainActivity : Activity() {
     }
 
     private fun sectionTitle(title: String): TextView = TextView(this).apply {
-        text = title.uppercase(Locale(if (lang == "en") "en" else "tr"))
+        text = "  " + title.uppercase(Locale(if (lang == "en") "en" else "tr"))
         setTextColor(ACCENT_SOFT)
         textSize = 11f
         letterSpacing = 0.18f
-        typeface = Typeface.MONOSPACE
-        setPadding(dp(4), dp(18), dp(4), dp(6))
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setPadding(dp(10), dp(10), dp(10), dp(10))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(10).toFloat()
+            setColor(Color.parseColor("#1B0B10"))
+            setStroke(dp(1), Color.parseColor("#51202D"))
+        }
+        layoutParams = LinearLayout.LayoutParams(matchP, wrapP).apply {
+            topMargin = dp(14)
+            bottomMargin = dp(8)
+        }
     }
 
     private fun menuRow(label: String, sub: String?, onClick: () -> Unit): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(13), dp(16), dp(13))
-            background = GradientDrawable().apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#211017"), Color.parseColor("#130A0E"))
+            ).apply {
                 cornerRadius = dp(14).toFloat()
-                setColor(ROW_BG)
-                setStroke(dp(1), LINE)
+                setStroke(dp(1), Color.parseColor("#49202B"))
             }
+            elevation = dp(1).toFloat()
             isClickable = true
             setOnClickListener { onClick() }
         }
@@ -1874,6 +1886,13 @@ class MainActivity : Activity() {
             setTextColor(FG)
             setHintTextColor(MUTE)
             setSingleLine(true)
+            textSize = 14f
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.parseColor("#0D0709"))
+                setStroke(dp(1), Color.parseColor("#713044"))
+            }
             tag = "*"
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -2085,6 +2104,13 @@ class MainActivity : Activity() {
             .create()
         dlg = d
         d.show()
+        d.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                (resources.displayMetrics.widthPixels - dp(28)),
+                (resources.displayMetrics.heightPixels * 0.86f).toInt()
+            )
+        }
     }
 
 
