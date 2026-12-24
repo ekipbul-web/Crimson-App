@@ -109,6 +109,29 @@ class JarvisAccess : AccessibilityService() {
         return false
     }
 
+    private fun sensitiveInput(n: AccessibilityNodeInfo): Boolean {
+        val clues = buildString {
+            append(n.hintText?.toString().orEmpty()).append(' ')
+            append(n.contentDescription?.toString().orEmpty()).append(' ')
+            append(n.viewIdResourceName.orEmpty()).append(' ')
+            var parent = n.parent
+            var depth = 0
+            while (parent != null && depth < 3) {
+                append(parent.text?.toString().orEmpty()).append(' ')
+                append(parent.contentDescription?.toString().orEmpty()).append(' ')
+                parent = parent.parent
+                depth++
+            }
+        }.lowercase(Locale.ROOT)
+        val terms = listOf(
+            "password", "passcode", "pin code", "one-time", "one time", "verification code",
+            "security code", "cvv", "cvc", "card number", "credit card", "debit card",
+            "otp", "пароль", "код подтверждения", "şifre", "parola", "doğrulama kodu",
+            "kart numarası", "guvenlik kodu", "güvenlik kodu", "pin"
+        )
+        return n.isPassword || terms.any { clues.contains(it) }
+    }
+
     private fun kindOf(n: AccessibilityNodeInfo): String {
         val c = n.className?.toString().orEmpty().lowercase(Locale.ROOT)
         return when {
@@ -298,8 +321,14 @@ class JarvisAccess : AccessibilityService() {
             return "error: give an element id, a text, or x and y"
         }
 
-        if (sensitivePackage(pkg) || dangerousLabel(label)) {
-            if (!askFor((if (english) "tap \"" else "şuna dokun: \"") + label + "\" (" + pkg + ")")) return declined
+        val coordinateTap = id < 0 && text.isBlank() && x >= 0 && y >= 0
+        if (sensitivePackage(pkg) || dangerousLabel(label) || coordinateTap) {
+            val reason = if (coordinateTap) {
+                if (english) "tap an unlabelled screen coordinate" else "etiketsiz bir ekran koordinatına dokun"
+            } else {
+                (if (english) "tap \"" else "şuna dokun: \"") + label + "\" (" + pkg + ")"
+            }
+            if (!askFor(reason)) return declined
         }
 
         node?.refresh()
@@ -332,8 +361,8 @@ class JarvisAccess : AccessibilityService() {
         if (target == null || !target.isEditable) target = firstEditable(root, 0)
         if (target == null) return "error: no text field found, tap a field first"
         target.refresh()
-        if (target.isPassword) {
-            return "error: refusing to type into a password field, ask the user to type it themselves"
+        if (sensitiveInput(target)) {
+            return "error: refusing to type into a password, payment or verification field; ask the user to enter this sensitive information manually"
         }
         val base = if (append && !target.isShowingHintText) target.text?.toString().orEmpty() else ""
         val args = Bundle()
