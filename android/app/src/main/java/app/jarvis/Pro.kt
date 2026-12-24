@@ -59,7 +59,8 @@ object Secrets {
             val ct = c.doFinal(plain.toByteArray(Charsets.UTF_8))
             PFX + Base64.encodeToString(c.iv + ct, Base64.NO_WRAP)
         } catch (e: Exception) {
-            plain
+            // Fail closed: never persist an API key or token as plaintext.
+            throw IllegalStateException("Could not encrypt this secret with Android Keystore. Nothing was saved.", e)
         }
     }
 
@@ -86,10 +87,15 @@ object Secrets {
         var changed = false
         for ((k, v) in p.all) {
             if (isSecret(k) && v is String && v.isNotEmpty() && !v.startsWith(PFX)) {
-                val e = enc(v)
-                if (e.startsWith(PFX)) {
-                    ed.putString(k, e)
-                    changed = true
+                try {
+                    val encrypted = enc(v)
+                    if (encrypted.startsWith(PFX)) {
+                        ed.putString(k, encrypted)
+                        changed = true
+                    }
+                } catch (_: Exception) {
+                    // Keep an existing legacy value untouched if migration fails.
+                    // New writes are always fail-closed in enc()/put().
                 }
             }
         }
