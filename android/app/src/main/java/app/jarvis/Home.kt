@@ -211,9 +211,60 @@ object Home {
             }
             if (action == "on" && d.domain == "light" && value in 1..100) data.put("brightness_pct", value)
         }
+        val beforeState = if (action == "toggle") {
+            try {
+                JSONObject(Net.get(base + "/api/states/" + d.entity, auth(ctx), 12000)).optString("state")
+            } catch (e: Exception) {
+                ""
+            }
+        } else ""
         Net.request("POST", base + "/api/services/" + d.domain + "/" + service, auth(ctx), data.toString(), 15000)
         cachedAt = 0L
-        return "ok: " + d.name + " " + action + (if (action == "set") " " + value + " percent" else "")
+
+        if (d.domain == "scene" || d.domain == "script") {
+            return "warning: Home Assistant accepted the " + d.name + " action, but the final scene/script state cannot be independently verified"
+        }
+
+        val after = try {
+            JSONObject(Net.get(base + "/api/states/" + d.entity, auth(ctx), 12000))
+        } catch (e: Exception) {
+            return "warning: Home Assistant accepted the command for " + d.name +
+                ", but read-back verification failed; check the device before assuming it completed"
+        }
+        val actual = after.optString("state")
+        val attrs = after.optJSONObject("attributes")
+        val expected = when (d.domain) {
+            "cover" -> when (action) {
+                "on" -> "open"
+                "off" -> "closed"
+                "toggle" -> if (beforeState == "open") "closed" else "open"
+                else -> ""
+            }
+            else -> when (action) {
+                "on", "set" -> "on"
+                "off" -> "off"
+                "toggle" -> if (beforeState == "on") "off" else "on"
+                else -> ""
+            }
+        }
+        if (expected.isNotEmpty() && actual != expected) {
+            return "warning: command accepted for " + d.name + ", but read-back state is " + actual +
+                " (expected " + expected + "); the device result is not verified"
+        }
+        if (action == "set") {
+            val actualPercent = if (d.domain == "light") {
+                val brightness = attrs?.optInt("brightness", -1) ?: -1
+                if (brightness < 0) -1 else brightness * 100 / 255
+            } else {
+                attrs?.optInt("percentage", -1) ?: -1
+            }
+            if (actualPercent < 0 || kotlin.math.abs(actualPercent - value) > 4) {
+                return "warning: " + d.name + " is on, but requested " + value +
+                    " percent was not confirmed (read-back " + actualPercent + " percent)"
+            }
+        }
+        return "verified: " + d.name + " is " + actual +
+            (if (action == "set") ", " + value + " percent confirmed" else "")
     }
 
     // ---------- webhooks ----------
@@ -235,7 +286,7 @@ object Home {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return "error: the saved address is not valid"
         return try {
             Net.request(method, url, emptyMap(), if (method == "POST") "{}" else null, 10000)
-            "ok: " + h.name + " " + action
+            "warning: webhook accepted for " + h.name + " (HTTP success); physical device state is not independently verified
         } catch (e: ApiError) {
             "error: the device answered HTTP " + e.code
         } catch (e: IOException) {
