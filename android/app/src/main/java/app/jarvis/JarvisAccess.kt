@@ -51,6 +51,8 @@ class JarvisAccess : AccessibilityService() {
     private class Item(val node: AccessibilityNodeInfo, val label: String, val rect: Rect)
 
     private val items = ArrayList<Item>()
+    @Volatile private var verificationRequired = false
+    @Volatile private var lastDispatchedAction = ""
     private val main = Handler(Looper.getMainLooper())
     private val exec = Executors.newSingleThreadExecutor()
 
@@ -187,6 +189,8 @@ class JarvisAccess : AccessibilityService() {
             ?: return "error: the screen cannot be read right now (locked phone, secure window or no active window)"
         val pkg = root.packageName?.toString() ?: "?"
         items.clear()
+        verificationRequired = false
+        lastDispatchedAction = ""
         val lines = ArrayList<String>()
         walk(root, 0, lines)
         val dm = resources.displayMetrics
@@ -248,6 +252,21 @@ class JarvisAccess : AccessibilityService() {
 
     private val declined = "error: the user declined this action. Stop, tell the user, and do not try another way to do it."
 
+    /** Called by the shared tool gate when an app launch changes the foreground screen. */
+    fun expectScreenVerification() {
+        verificationRequired = true
+        lastDispatchedAction = "external app transition"
+    }
+
+    private fun requireFreshScreen(): String? = if (verificationRequired) {
+        "error: the previous action was dispatched but its result is not verified; call screen_read now before any further screen action"
+    } else null
+
+    private fun markScreenAction(action: String) {
+        verificationRequired = true
+        lastDispatchedAction = action
+    }
+
     // ---------- acting ----------
 
     private fun gestureTap(x: Float, y: Float): Boolean {
@@ -273,6 +292,7 @@ class JarvisAccess : AccessibilityService() {
     }
 
     fun tap(id: Int, text: String, x: Int, y: Int): String {
+        requireFreshScreen()?.let { return it }
         val pkg = foregroundPackage()
         var label = ""
         var node: AccessibilityNodeInfo? = null
@@ -335,6 +355,7 @@ class JarvisAccess : AccessibilityService() {
         val clicked = if (node != null) clickNode(node) else false
         val dispatched = clicked || (cx >= 0 && cy >= 0 && gestureTap(cx.toFloat(), cy.toFloat()))
         if (!dispatched) return "error: tap could not be dispatched; no action was confirmed"
+        markScreenAction("tap")
         pause(800)
         return "tap dispatched for " + (if (label.isNotEmpty()) "\"" + label + "\"" else "the screen") +
             "; call screen_read now to verify the visible result before continuing"
@@ -357,6 +378,7 @@ class JarvisAccess : AccessibilityService() {
     }
 
     fun typeText(text: String, id: Int, append: Boolean, submit: Boolean): String {
+        requireFreshScreen()?.let { return it }
         val root = rootInActiveWindow ?: return "error: no active window"
         var target: AccessibilityNodeInfo? = if (id >= 0) items.getOrNull(id)?.node else null
         if (target == null) target = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
@@ -385,9 +407,11 @@ class JarvisAccess : AccessibilityService() {
                 return "text was entered, but submit was not accepted; use screen_read and choose the visible submit control"
             }
             pause(800)
+            markScreenAction("text submit")
             return "submit action dispatched; call screen_read to verify the result before continuing"
         }
-        return "typed the text"
+        markScreenAction("text entry")
+        return "text entered; call screen_read to verify the field before continuing"
     }
 
     private fun findScrollable(n: AccessibilityNodeInfo?, depth: Int): AccessibilityNodeInfo? {
@@ -422,6 +446,7 @@ class JarvisAccess : AccessibilityService() {
     }
 
     fun scroll(direction: String): String {
+        requireFreshScreen()?.let { return it }
         val d = direction.lowercase(Locale.ROOT)
         val dm = resources.displayMetrics
         val w = dm.widthPixels.toFloat()
@@ -434,6 +459,7 @@ class JarvisAccess : AccessibilityService() {
                     else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
                 )
                 if (ok) {
+                    markScreenAction("scroll")
                     pause(700)
                     return "scroll action dispatched; call screen_read to verify the new content"
                 }
@@ -444,17 +470,20 @@ class JarvisAccess : AccessibilityService() {
                 swipe(w / 2, h * 0.30f, w / 2, h * 0.72f)
             }
             if (!moved) return "error: scroll gesture could not be dispatched"
+            markScreenAction("scroll")
             pause(700)
             return "scroll gesture dispatched; call screen_read to verify the new content"
         }
         return when (d) {
             "left" -> {
                 if (!swipe(w * 0.78f, h / 2, w * 0.22f, h / 2)) return "error: swipe could not be dispatched"
+                markScreenAction("swipe")
                 pause(700)
                 "swipe dispatched; call screen_read to verify the new content"
             }
             "right" -> {
                 if (!swipe(w * 0.22f, h / 2, w * 0.78f, h / 2)) return "error: swipe could not be dispatched"
+                markScreenAction("swipe")
                 pause(700)
                 "swipe dispatched; call screen_read to verify the new content"
             }
@@ -463,7 +492,13 @@ class JarvisAccess : AccessibilityService() {
     }
 
     fun global(action: String): String {
-        val a = when (action.lowercase(Locale.ROOT)) {
+        requireFreshScreen()?.let { return it }
+        val normalized = action.lowercase(Locale.ROOT)
+        if (normalized in setOf("home", "recents", "notifications", "quick_settings", "lock_screen") &&
+            !askFor(if (english) "use the phone's $normalized system action" else "telefonun $normalized sistem işlemini yap")) {
+            return declined
+        }
+        val a = when (normalized) {
             "back" -> GLOBAL_ACTION_BACK
             "home" -> GLOBAL_ACTION_HOME
             "recents" -> GLOBAL_ACTION_RECENTS
@@ -475,8 +510,9 @@ class JarvisAccess : AccessibilityService() {
         }
         if (a < 0) return "error: unknown or unsupported action " + action
         val ok = performGlobalAction(a)
+        if (ok) markScreenAction("system action")
         pause(700)
-        return if (ok) "did " + action else "error: the phone refused " + action
+        return if (ok) "system action dispatched; call screen_read to verify the visible result before continuing" else "error: the phone refused " + action
     }
 
     // ---------- seeing ----------
