@@ -7422,11 +7422,13 @@ class MainActivity : Activity() {
                 "When the user shares a lasting fact about themselves (names, birthdays, where things are, preferences) call remember. " +
                     "For a morning briefing (good morning, daily summary) call get_weather, list_events, list_notes, phone_status and read_notifications, then give a short spoken summary. " +
                     "To translate or summarise what is on screen use screen_read (or see_screen) and answer in the user's language. " +
+                    "For screen automation, call screen_read immediately before and after EVERY tap, text entry, submit, swipe or system action. Never issue another screen action until a fresh screen_read verifies the previous result. A dispatched action is not proof it completed. Never bypass a denied confirmation. " +
                     "Use remind for 'remind me in N minutes' requests, and save_macro when the user wants to name a multi-step routine."
             } else {
                 "Kullanıcı kalıcı bir bilgi verirse (isimler, doğum günleri, eşyaların yeri, tercihler) remember çağır. " +
                     "Sabah özeti istenirse (günaydın, günlük özet) get_weather, list_events, list_notes, phone_status ve read_notifications çağır, sonra kısa ve konuşur gibi özetle. " +
                     "Ekrandaki şeyi çevirmek ya da özetlemek için screen_read (olmazsa see_screen) kullan ve kullanıcının dilinde cevap ver. " +
+                    "Ekran otomasyonunda HER dokunma, metin girişi, gönderme, kaydırma veya sistem işleminden hemen önce ve sonra screen_read çağır. Yeni screen_read önceki işlemin sonucunu doğrulamadan ikinci bir ekran işlemi yapma. İşlemin gönderilmiş olması tamamlandığı anlamına gelmez. Reddedilen onayı başka yoldan aşmaya çalışma. " +
                     "Birkaç dakika sonra hatırlat denirse remind, çok adımlı bir işe isim verilmek istenirse save_macro kullan."
             }
         )
