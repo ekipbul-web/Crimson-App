@@ -887,6 +887,32 @@ class MainActivity : Activity() {
         val rule = View(this).apply { setBackgroundColor(LINE) }
         root.addView(rule, LinearLayout.LayoutParams(matchP, dp(1)).apply { topMargin = dp(10) })
 
+        // Crimson 2.0 hero: a focused, premium core panel around the live orb.
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(12), dp(8), dp(12), dp(10))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#241016"), Color.parseColor("#10070A"))
+            ).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), Color.parseColor("#4A1823"))
+            }
+        }
+        val coreLabel = TextView(this).apply {
+            text = "CRIMSON  /  CORE"
+            setTextColor(ACCENT_SOFT)
+            textSize = 10f
+            letterSpacing = 0.24f
+            gravity = Gravity.CENTER
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        hero.addView(coreLabel, LinearLayout.LayoutParams(matchP, wrapP).apply {
+            topMargin = dp(2)
+            bottomMargin = dp(2)
+        })
+
         orb = OrbView(this)
         orb.contentDescription = "Crimson"
         orb.setOnClickListener {
@@ -898,9 +924,8 @@ class MainActivity : Activity() {
             streamDone = true
             if (!busy && state != St.LISTENING) setState(St.IDLE)
         }
-        root.addView(orb, LinearLayout.LayoutParams(dp(156), dp(156)).apply {
+        hero.addView(orb, LinearLayout.LayoutParams(dp(148), dp(148)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            topMargin = dp(4)
         })
 
         statusView = TextView(this).apply {
@@ -909,8 +934,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             typeface = Typeface.MONOSPACE
         }
-        root.addView(statusView, LinearLayout.LayoutParams(matchP, wrapP).apply {
+        hero.addView(statusView, LinearLayout.LayoutParams(matchP, wrapP).apply {
             topMargin = dp(2)
+            bottomMargin = dp(2)
+        })
+        root.addView(hero, LinearLayout.LayoutParams(matchP, wrapP).apply {
+            topMargin = dp(8)
             bottomMargin = dp(10)
         })
 
