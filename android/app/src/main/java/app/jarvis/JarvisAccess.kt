@@ -394,6 +394,7 @@ class JarvisAccess : AccessibilityService() {
         target.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         val ok = target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
         if (!ok) return "error: the field did not accept the text"
+        markScreenAction("text entry")
         pause(400)
         if (submit) {
             if (!looksLikeSearch(target)) {
@@ -410,7 +411,6 @@ class JarvisAccess : AccessibilityService() {
             markScreenAction("text submit")
             return "submit action dispatched; call screen_read to verify the result before continuing"
         }
-        markScreenAction("text entry")
         return "text entered; call screen_read to verify the field before continuing"
     }
 
