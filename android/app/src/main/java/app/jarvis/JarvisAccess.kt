@@ -333,9 +333,11 @@ class JarvisAccess : AccessibilityService() {
 
         node?.refresh()
         val clicked = if (node != null) clickNode(node) else false
-        if (!clicked && cx >= 0 && cy >= 0) gestureTap(cx.toFloat(), cy.toFloat())
+        val dispatched = clicked || (cx >= 0 && cy >= 0 && gestureTap(cx.toFloat(), cy.toFloat()))
+        if (!dispatched) return "error: tap could not be dispatched; no action was confirmed"
         pause(800)
-        return "tapped " + (if (label.isNotEmpty()) "\"" + label + "\"" else "the screen")
+        return "tap dispatched for " + (if (label.isNotEmpty()) "\"" + label + "\"" else "the screen") +
+            "; call screen_read now to verify the visible result before continuing"
     }
 
     private fun firstEditable(n: AccessibilityNodeInfo?, depth: Int): AccessibilityNodeInfo? {
@@ -375,13 +377,15 @@ class JarvisAccess : AccessibilityService() {
             if (!looksLikeSearch(target)) {
                 if (!askFor(if (english) "submit the text you typed" else "yazdığın metni gönder")) return declined
             }
-            if (Build.VERSION.SDK_INT >= 30) {
-                target.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
-            } else {
-                return "typed the text, but submitting needs Android 11 or newer, tap the search or send button instead"
+            if (Build.VERSION.SDK_INT < 30) {
+                return "text was entered, but submitting needs Android 11 or newer; use screen_read and tap the visible submit button"
+            }
+            val submitted = target.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+            if (!submitted) {
+                return "text was entered, but submit was not accepted; use screen_read and choose the visible submit control"
             }
             pause(800)
-            return "typed and submitted"
+            return "submit action dispatched; call screen_read to verify the result before continuing"
         }
         return "typed the text"
     }
@@ -431,23 +435,28 @@ class JarvisAccess : AccessibilityService() {
                 )
                 if (ok) {
                     pause(700)
-                    return "scrolled " + d
+                    return "scroll action dispatched; call screen_read to verify the new content"
                 }
             }
-            if (d == "down") swipe(w / 2, h * 0.72f, w / 2, h * 0.30f) else swipe(w / 2, h * 0.30f, w / 2, h * 0.72f)
+            val moved = if (d == "down") {
+                swipe(w / 2, h * 0.72f, w / 2, h * 0.30f)
+            } else {
+                swipe(w / 2, h * 0.30f, w / 2, h * 0.72f)
+            }
+            if (!moved) return "error: scroll gesture could not be dispatched"
             pause(700)
-            return "swiped " + d
+            return "scroll gesture dispatched; call screen_read to verify the new content"
         }
         return when (d) {
             "left" -> {
-                swipe(w * 0.78f, h / 2, w * 0.22f, h / 2)
+                if (!swipe(w * 0.78f, h / 2, w * 0.22f, h / 2)) return "error: swipe could not be dispatched"
                 pause(700)
-                "swiped left"
+                "swipe dispatched; call screen_read to verify the new content"
             }
             "right" -> {
-                swipe(w * 0.22f, h / 2, w * 0.78f, h / 2)
+                if (!swipe(w * 0.22f, h / 2, w * 0.78f, h / 2)) return "error: swipe could not be dispatched"
                 pause(700)
-                "swiped right"
+                "swipe dispatched; call screen_read to verify the new content"
             }
             else -> "error: direction must be up, down, left or right"
         }
