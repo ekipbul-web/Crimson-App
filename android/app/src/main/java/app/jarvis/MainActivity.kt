@@ -971,7 +971,7 @@ class MainActivity : Activity() {
 
         log = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(12), 0, dp(4))
+            setPadding(dp(2), dp(16), dp(2), dp(10))
         }
         scroll = ScrollView(this).apply { addView(log, matchP, wrapP) }
         root.addView(scroll, LinearLayout.LayoutParams(matchP, 0, 1f))
@@ -979,11 +979,22 @@ class MainActivity : Activity() {
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(25).toFloat()
+                setColor(Color.parseColor("#160B0F"))
+                setStroke(dp(1), Color.parseColor("#4A1B27"))
+            }
         }
         micBtn = ImageButton(this).apply {
             setImageResource(android.R.drawable.ic_btn_speak_now)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#271018"))
+                setStroke(dp(1), Color.parseColor("#733044"))
+            }
             contentDescription = tx(lang == "en", "Mikrofon", "Microphone")
             setOnClickListener { if (!busy) listen() }
         }
@@ -1008,9 +1019,9 @@ class MainActivity : Activity() {
             imeOptions = EditorInfo.IME_ACTION_SEND
             setPadding(dp(18), dp(10), dp(18), dp(10))
             background = GradientDrawable().apply {
-                cornerRadius = dp(24).toFloat()
-                setColor(PANEL)
-                setStroke(dp(1), LINE)
+                cornerRadius = dp(22).toFloat()
+                setColor(Color.parseColor("#0D0709"))
+                setStroke(dp(1), Color.parseColor("#542330"))
             }
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -1033,7 +1044,9 @@ class MainActivity : Activity() {
             setColorFilter(Color.parseColor("#FFFFFF"))
             background = GradientDrawable().apply {
                 cornerRadius = dp(24).toFloat()
-                setColor(ACCENT)
+                colors = intArrayOf(Color.parseColor("#F0445C"), Color.parseColor("#B51D35"))
+                orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                setStroke(dp(1), Color.parseColor("#FF7181"))
             }
             contentDescription = tx(lang == "en", "Gönder", "Send")
             setOnClickListener { send(input.text.toString()) }
@@ -1204,15 +1217,22 @@ class MainActivity : Activity() {
             textSize = 16f * fontScale()
             typeface = chatFace()
             setTextColor(if (mine) Color.WHITE else FG)
-            setPadding(dp(15), dp(11), dp(15), dp(11))
+            setPadding(dp(16), dp(13), dp(16), dp(13))
             background = GradientDrawable().apply {
                 cornerRadii = if (mine) {
                     floatArrayOf(r, r, r, r, s, s, r, r)
                 } else {
                     floatArrayOf(r, r, r, r, r, r, s, s)
                 }
-                setColor(if (mine) ACCENT_DIM else PANEL)
-                if (!mine) setStroke(dp(1), LINE)
+                if (mine) {
+                    colors = intArrayOf(Color.parseColor("#D92A43"), Color.parseColor("#8F172B"))
+                    orientation = GradientDrawable.Orientation.TL_BR
+                    setStroke(dp(1), Color.parseColor("#F05A6B"))
+                } else {
+                    colors = intArrayOf(Color.parseColor("#211016"), Color.parseColor("#12090D"))
+                    orientation = GradientDrawable.Orientation.TL_BR
+                    setStroke(dp(1), Color.parseColor("#49202B"))
+                }
             }
             maxWidth = (min(resources.displayMetrics.widthPixels, dp(640)) * 0.84f).toInt()
             tag = Msg(text, mine)
