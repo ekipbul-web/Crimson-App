@@ -286,7 +286,7 @@ object Home {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return "error: the saved address is not valid"
         return try {
             Net.request(method, url, emptyMap(), if (method == "POST") "{}" else null, 10000)
-            "warning: webhook accepted for " + h.name + " (HTTP success); physical device state is not independently verified
+            "warning: webhook accepted for " + h.name + " (HTTP success); physical device state is not independently verified"
         } catch (e: ApiError) {
             "error: the device answered HTTP " + e.code
         } catch (e: IOException) {
