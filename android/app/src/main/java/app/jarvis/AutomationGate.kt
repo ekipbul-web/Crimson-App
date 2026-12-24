@@ -43,6 +43,13 @@ object AutomationGate {
         return target
     }
 
+    /** Shared risk rules used by both AI tool calls and accessibility-level screen actions. */
+    fun requiresTapConfirmation(dangerousLabel: Boolean, sensitivePackage: Boolean, coordinateOnly: Boolean): Boolean =
+        dangerousLabel || sensitivePackage || coordinateOnly
+
+    fun requiresGlobalConfirmation(action: String): Boolean =
+        action.lowercase(java.util.Locale.ROOT) in setOf("home", "recents", "notifications", "quick_settings", "lock_screen")
+
     /** These tools leave Crimson's screen and need a fresh accessibility read before another step. */
     fun needsVisibleVerification(name: String): Boolean = name in setOf(
         "open_app", "open_url", "navigate", "play_music", "open_settings",
