@@ -55,3 +55,13 @@ The accessibility service already asks for confirmation for labels matching a li
 4. Add automated regression checks for secret persistence and manifest network policy.
 5. Refine the crimson/black home screen and shared component styling.
 6. Improve voice lifecycle and accessibility action preview/confirmation.
+
+
+## Security hardening applied in Crimson 2.0 branch
+
+- `Secrets.enc()` now throws if Android Keystore encryption fails; it no longer returns the original plaintext secret.
+- Legacy plaintext migration is best-effort and leaves an existing value untouched if migration fails. It does not write a new plaintext fallback.
+- Provider API-key, generic secret-setting, and Home Assistant token dialogs catch secure-storage errors and tell the user that the value was not saved.
+- Global cleartext traffic has deliberately not been disabled in this change: the existing Smart Home and webhook features explicitly support user-configured local HTTP endpoints. A safe replacement needs an explicit per-endpoint opt-in / transport policy so this security change does not silently break local integrations.
+
+The checked-in-source Gradle build is being used to validate these changes before the next UI work.
