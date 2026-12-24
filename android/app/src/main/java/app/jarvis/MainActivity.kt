@@ -1340,13 +1340,21 @@ class MainActivity : Activity() {
             .setMessage(p.help(en))
             .setView(box)
             .setPositiveButton(l.save) { _, _ ->
-                val ed = Secrets.put(prefs.edit(), Prov.keyName(p), keyEt.text.toString().trim())
-                if (p != Prov.GEMINI) ed.putString("model_" + p.id, modelEt.text.toString().trim())
-                ed.apply()
-                apiKey = Prov.key(prefs, Prov.GEMINI)
-                Health.reset()
-                note(null)
-                testAll()
+                try {
+                    val ed = Secrets.put(prefs.edit(), Prov.keyName(p), keyEt.text.toString().trim())
+                    if (p != Prov.GEMINI) ed.putString("model_" + p.id, modelEt.text.toString().trim())
+                    ed.apply()
+                    apiKey = Prov.key(prefs, Prov.GEMINI)
+                    Health.reset()
+                    note(null)
+                    testAll()
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(
+                        this,
+                        if (lang == "en") "Secure storage failed. The key was not saved." else "Təhlükəsiz saxlama alınmadı. Açar yadda saxlanmadı.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
             }
             .setNeutralButton(if (en) "Back" else "Geri") { _, _ -> showKeyDialog() }
             .setNegativeButton(l.cancel, null)
@@ -5381,8 +5389,16 @@ class MainActivity : Activity() {
             .setView(holder)
             .setPositiveButton(l.save) { _, _ ->
                 val v = et.text.toString().trim()
-                (if (secret) Secrets.put(prefs.edit(), prefKey, v) else prefs.edit().putString(prefKey, v)).apply()
-                if (v.isNotEmpty()) then()
+                try {
+                    (if (secret) Secrets.put(prefs.edit(), prefKey, v) else prefs.edit().putString(prefKey, v)).apply()
+                    if (v.isNotEmpty()) then()
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(
+                        this,
+                        if (lang == "en") "Secure storage failed. The value was not saved." else "Təhlükəsiz saxlama alınmadı. Məlumat yadda saxlanmadı.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
             }
             .setNegativeButton(l.cancel, null)
             .show()
