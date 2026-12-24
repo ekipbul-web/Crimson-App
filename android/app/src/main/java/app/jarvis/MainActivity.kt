@@ -7478,6 +7478,7 @@ class MainActivity : Activity() {
         if (isFinishing || isDestroyed) return false
         val latch = CountDownLatch(1)
         var approved = false
+        var shown: AlertDialog? = null
         runOnUiThread {
             try {
                 val dialog = AlertDialog.Builder(this, Pal.dialog)
@@ -7494,16 +7495,19 @@ class MainActivity : Activity() {
                     .setNegativeButton(if (en) "Deny" else "İmtina et") { _, _ -> latch.countDown() }
                     .setOnCancelListener { latch.countDown() }
                     .create()
+                shown = dialog
                 dialog.show()
             } catch (e: Exception) {
                 latch.countDown()
             }
         }
-        return try {
-            latch.await(60, TimeUnit.SECONDS) && approved
+        val completed = try {
+            latch.await(60, TimeUnit.SECONDS)
         } catch (e: InterruptedException) {
             false
         }
+        if (!completed) runOnUiThread { try { shown?.dismiss() } catch (_: Exception) {} }
+        return completed && approved
     }
 
     private fun runTool(name: String, a: JSONObject): String {
@@ -7515,6 +7519,7 @@ class MainActivity : Activity() {
             runOnUiThread { addToolLine(name, if (lang == "en") "not approved; no action taken" else "təsdiqlənmədi; əməliyyat edilmədi") }
             return denied
         }
+        if (cancelled) return "error: cancelled by the user before execution; no action was taken"
         var out = runToolInner(name, a)
         if (!out.startsWith("error") && AutomationGate.needsVisibleVerification(name)) {
             val svc = JarvisAccess.instance
