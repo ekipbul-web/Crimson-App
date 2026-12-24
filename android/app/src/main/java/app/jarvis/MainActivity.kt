@@ -1881,6 +1881,42 @@ class MainActivity : Activity() {
             f()
         }
 
+        val settingsHero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(17), dp(16), dp(17), dp(15))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#35101B"), Color.parseColor("#16090E"), Color.parseColor("#0D0709"))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.parseColor("#713044"))
+            }
+            tag = "*"
+        }
+        settingsHero.addView(TextView(this).apply {
+            text = "CRIMSON  /  CONTROL"
+            setTextColor(Color.parseColor("#FF7182"))
+            textSize = 10f
+            letterSpacing = 0.2f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
+        settingsHero.addView(TextView(this).apply {
+            text = tx(en, "Ayarlar ve kişiselleştirme", "Settings & personalization")
+            setTextColor(Color.parseColor("#FFF0F2"))
+            textSize = 19f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(0, dp(5), 0, dp(3))
+        })
+        settingsHero.addView(TextView(this).apply {
+            text = "Crimson " + versionName() + "  •  " + tx(en, "Cihazındaki kontrol merkezi", "Your device control center")
+            setTextColor(Color.parseColor("#C9AAB1"))
+            textSize = 11f
+        })
+        settingsHero.layoutParams = LinearLayout.LayoutParams(matchP, wrapP).apply {
+            bottomMargin = dp(12)
+        }
+        box.addView(settingsHero)
+
         val find = EditText(this).apply {
             hint = tx(en, "Ayarlarda ara…", "Search settings…")
             setTextColor(FG)
