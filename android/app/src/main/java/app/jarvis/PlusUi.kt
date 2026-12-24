@@ -290,8 +290,16 @@ object PlusUi {
                         home(act)
                     }
                     1 -> ask(act, "Long-lived access token", "eyJ...", Secrets.get(p, "ha_token"), true) {
-                        Secrets.put(p.edit(), "ha_token", it).apply()
-                        home(act)
+                        try {
+                            Secrets.put(p.edit(), "ha_token", it).apply()
+                            home(act)
+                        } catch (_: Exception) {
+                            toast(
+                                act,
+                                if (isEn(act)) "Secure storage failed. The token was not saved."
+                                else "Təhlükəsiz saxlama alınmadı. Token yadda saxlanmadı."
+                            )
+                        }
                     }
                     2 -> runBlocking(act) { Home.test(act) }
                     3 -> addHook(act)
