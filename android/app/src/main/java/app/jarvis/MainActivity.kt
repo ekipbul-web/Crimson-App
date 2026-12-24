@@ -3746,17 +3746,84 @@ class MainActivity : Activity() {
         val en = lang == "en"
         val o = FrameLayout(this)
         o.visibility = View.GONE
-        hfCaption = TextView(this).apply {
-            setTextColor(FG)
-            textSize = 20f
-            gravity = Gravity.CENTER
-            setLineSpacing(0f, 1.15f)
-            maxLines = 6
-            setPadding(dp(24), dp(8), dp(24), dp(8))
+
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(17), dp(14), dp(17), dp(14))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#2A1018"), Color.parseColor("#160A0E"))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.parseColor("#713044"))
+            }
         }
-        o.addView(hfCaption, FrameLayout.LayoutParams(matchP, wrapP, Gravity.BOTTOM).apply { bottomMargin = dp(110) })
-        val exit = linkButton("✕  " + tx(en, "El serbest modundan çık", "Leave hands-free mode"), false) { exitHandsFree() }
-        o.addView(exit, FrameLayout.LayoutParams(wrapP, wrapP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(36) })
+        top.addView(TextView(this).apply {
+            text = "CRIMSON  /  VOICE"
+            setTextColor(Color.parseColor("#FF7182"))
+            textSize = 10f
+            letterSpacing = 0.2f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
+        top.addView(TextView(this).apply {
+            text = tx(en, "Səsli söhbət", "Voice conversation")
+            setTextColor(Color.parseColor("#FFF0F2"))
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        top.addView(TextView(this).apply {
+            text = tx(en, "Dinləmə aktivdir • danışmağa başla", "Listening is active • start speaking")
+            setTextColor(Color.parseColor("#C9AAB1"))
+            textSize = 11f
+        })
+        o.addView(top, FrameLayout.LayoutParams(matchP, wrapP, Gravity.TOP).apply {
+            setMargins(dp(18), dp(28), dp(18), 0)
+        })
+
+        val captionCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(Color.parseColor("#E9160B10"))
+                setStroke(dp(1), Color.parseColor("#713044"))
+            }
+        }
+        captionCard.addView(TextView(this).apply {
+            text = tx(en, "CRIMSON  •  CANLI TRANSKRİPT", "CRIMSON  •  LIVE TRANSCRIPT")
+            setTextColor(Color.parseColor("#FF7182"))
+            textSize = 9f
+            letterSpacing = 0.14f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
+        hfCaption = TextView(this).apply {
+            text = tx(en, "Danış, Crimson səni dinləyir.", "Speak, Crimson is listening.")
+            setTextColor(Color.parseColor("#FFF0F2"))
+            textSize = 18f
+            gravity = Gravity.CENTER_VERTICAL
+            setLineSpacing(0f, 1.15f)
+            maxLines = 5
+            minLines = 2
+            setPadding(0, dp(8), 0, dp(2))
+        }
+        captionCard.addView(hfCaption)
+        o.addView(captionCard, FrameLayout.LayoutParams(matchP, wrapP, Gravity.BOTTOM).apply {
+            setMargins(dp(18), 0, dp(18), dp(104))
+        })
+
+        val exit = linkButton("✕  " + tx(en, "El serbest modundan çıx", "Leave hands-free mode"), false) { exitHandsFree() }
+        exit.background = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.parseColor("#E5233A"), Color.parseColor("#99172B"))
+        ).apply {
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), Color.parseColor("#FF7182"))
+        }
+        exit.setPadding(dp(20), dp(12), dp(20), dp(12))
+        o.addView(exit, FrameLayout.LayoutParams(wrapP, wrapP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = dp(30)
+        })
         fxWalk(o)
         hfOverlay = o
         return o
