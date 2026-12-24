@@ -342,7 +342,7 @@ class JarvisAccess : AccessibilityService() {
         }
 
         val coordinateTap = id < 0 && text.isBlank() && x >= 0 && y >= 0
-        if (sensitivePackage(pkg) || dangerousLabel(label) || coordinateTap) {
+        if (AutomationGate.requiresTapConfirmation(dangerousLabel(label), sensitivePackage(pkg), coordinateTap)) {
             val reason = if (coordinateTap) {
                 if (english) "tap an unlabelled screen coordinate" else "etiketsiz bir ekran koordinatına dokun"
             } else {
@@ -494,7 +494,7 @@ class JarvisAccess : AccessibilityService() {
     fun global(action: String): String {
         requireFreshScreen()?.let { return it }
         val normalized = action.lowercase(Locale.ROOT)
-        if (normalized in setOf("home", "recents", "notifications", "quick_settings", "lock_screen") &&
+        if (AutomationGate.requiresGlobalConfirmation(normalized) &&
             !askFor(if (english) "use the phone's $normalized system action" else "telefonun $normalized sistem işlemini yap")) {
             return declined
         }
